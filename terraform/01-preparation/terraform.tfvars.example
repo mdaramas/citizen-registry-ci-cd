@@ -1,0 +1,7 @@
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "westeurope"
+prefix          = "citizen-l3689"
+# git_ref = "Πλήρες SHA του commit από terraform-cloud"
+image_version   = "1.0.0"
+builder_vm_size = "Standard_D2s_v5"
+

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+apt-get -o Acquire::Retries=5 update
+apt-get -o Acquire::Retries=5 install -y openjdk-17-jdk-headless maven git curl ca-certificates postgresql-client
+getent passwd citizen >/dev/null || useradd --system --home /opt/citizen --shell /usr/sbin/nologin citizen
+install -d -m 0755 /opt/citizen /etc/citizen
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+git -C "$work" init
+git -C "$work" remote add origin https://github.com/mdaramas/citizen-registry-ci-cd.git
+git -C "$work" fetch --depth 1 origin '${git_ref}'
+git -C "$work" checkout --detach FETCH_HEAD
+test "$(git -C "$work" rev-parse HEAD)" = '${git_ref}'
+(cd "$work" && mvn -B -ntp clean package -pl citizen-service -am -DskipTests)
+install -m 0644 "$work/citizen-service/target/citizen-service-1.0.0-exec.jar" /opt/citizen/citizen-service.jar
+printf '%s\n' '${git_ref}' > /opt/citizen/git-commit
+cat > /etc/systemd/system/citizen.service <<'UNIT'
+[Unit]
+Description=Citizen Registry Spring Boot REST API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=citizen
+Group=citizen
+WorkingDirectory=/opt/citizen
+EnvironmentFile=/etc/citizen/cloud.env
+ExecStart=/usr/bin/java -Xms128m -Xmx768m -jar /opt/citizen/citizen-service.jar --spring.profiles.active=cloud
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+# Το service ενεργοποιείται μόνο κατά το deployment, όταν υπάρχουν DB credentials.
+systemctl disable citizen.service
+rm -rf /root/.m2
+apt-get clean
+

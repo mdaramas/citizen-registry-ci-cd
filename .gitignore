@@ -13,3 +13,19 @@ ci-reports/
 
 # Submission archives contain downloaded reports / screenshots, not source code
 eclass-output/
+
+# Terraform: ποτέ state, plans, credentials ή ιδιωτικά κλειδιά
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+*.pem
+*.key
+.env
+.env.*
+

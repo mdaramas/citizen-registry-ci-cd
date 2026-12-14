@@ -165,3 +165,11 @@ curl -G 'http://localhost:8080/api/citizens/search' \
 **Οδηγίες δημιουργίας GitHub repository, ανεβάσματος κώδικα, λήψης screenshot και τελικής υποβολής eClass:** [CI_CD_GUIDE.md](CI_CD_GUIDE.md).
 
 Το πακέτο αυτής της έκδοσης περιλαμβάνει επιπλέον τον φάκελο `.github/workflows/`, τον βοηθητικό Python report generator και τον PowerShell δημιουργό του τελικού ZIP.
+
+## Τελική εργασία l3689 — Υπολογιστικό Νέφος
+
+Η επέκταση Terraform για Microsoft Azure βρίσκεται στον φάκελο [terraform/](terraform/README.md).
+Περιλαμβάνει την προετοιμασία δύο custom VM images, την εκτέλεση τριών Spring Boot VMs και ενός
+PostgreSQL 19 VM, Load Balancer, NSGs, καθώς και την αυτοματοποιημένη διαγραφή της υποδομής.
+Η τοπική λειτουργία της εφαρμογής με H2 παραμένει αμετάβλητη.
+

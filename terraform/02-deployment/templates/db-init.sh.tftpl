@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+if ! pg_lsclusters --no-header | grep -q '^19[[:space:]]'; then
+    pg_createcluster 19 main --start
+fi
+conf=/etc/postgresql/19/main
+# Χρήση TLS με πιστοποιητικό του συγκεκριμένου VM, όχι του golden image.
+install -d -o postgres -g postgres -m 0700 /var/lib/postgresql/citizen-tls
+if [ ! -f /var/lib/postgresql/citizen-tls/server.key ]; then
+    openssl req -new -x509 -nodes -days 365 -newkey rsa:2048 -subj '/CN=citizen-db' \
+        -keyout /var/lib/postgresql/citizen-tls/server.key -out /var/lib/postgresql/citizen-tls/server.crt
+    chown postgres:postgres /var/lib/postgresql/citizen-tls/server.*
+    chmod 0600 /var/lib/postgresql/citizen-tls/server.key
+fi
+cat > "$conf/conf.d/citizen.conf" <<'CONF'
+listen_addresses = '127.0.0.1,${db_ip}'
+password_encryption = 'scram-sha-256'
+ssl = on
+ssl_cert_file = '/var/lib/postgresql/citizen-tls/server.crt'
+ssl_key_file = '/var/lib/postgresql/citizen-tls/server.key'
+CONF
+cat > "$conf/pg_hba.conf" <<'HBA'
+local   all         postgres                             peer
+local   all         all                                  peer
+hostssl citizensdb  citizen    ${app_cidr}               scram-sha-256
+HBA
+systemctl enable postgresql
+pg_ctlcluster 19 main restart
+# Δημιουργία χρήστη και βάσης με idempotent SQL.
+runuser -u postgres -- psql -v ON_ERROR_STOP=1 <<'SQL'
+SELECT 'CREATE ROLE citizen LOGIN' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='citizen') \gexec
+ALTER ROLE citizen WITH LOGIN PASSWORD '${db_password}';
+SELECT 'CREATE DATABASE citizensdb OWNER citizen' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname='citizensdb') \gexec
+SQL
+# Αρχικοποίηση schema πριν ξεκινήσουν οι REST εφαρμογές. Hibernate validate μόνο.
+runuser -u postgres -- psql -d citizensdb -v ON_ERROR_STOP=1 <<'SQL'
+SET ROLE citizen;
+CREATE TABLE IF NOT EXISTS public.citizens (
+    id_card varchar(8) PRIMARY KEY,
+    first_name varchar(255) NOT NULL,
+    last_name varchar(255) NOT NULL,
+    gender varchar(255) NOT NULL,
+    birth_date date NOT NULL,
+    afm varchar(9),
+    address varchar(500)
+);
+SQL
+touch /var/lib/postgresql/citizen-db-ready
+

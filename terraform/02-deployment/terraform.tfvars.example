@@ -1,0 +1,8 @@
+subscription_id     = "00000000-0000-0000-0000-000000000000"
+prefix              = "citizen-l3689"
+ssh_public_key_path = "~/.ssh/citizen-l3689.pub"
+# Αντικαταστήστε με τη δημόσια IPv4 του υπολογιστή που θα δοκιμάσει το REST API.
+client_cidr = "192.0.2.1/32"
+app_vm_size = "Standard_B2s"
+db_vm_size  = "Standard_B2s"
+
