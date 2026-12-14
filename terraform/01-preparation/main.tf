@@ -82,6 +82,7 @@ resource "azapi_resource" "template" {
         type = "Shell"
         name = "Install-${each.key}"
         inline = [
+          "set -e",
           "echo '${base64encode(local.build_scripts[each.key])}' | base64 -d > /tmp/citizen-image-build.sh",
           "sudo bash /tmp/citizen-image-build.sh",
           "rm -f /tmp/citizen-image-build.sh"

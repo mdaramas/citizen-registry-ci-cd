@@ -13,6 +13,7 @@ if [ ! -f /var/lib/postgresql/citizen-tls/server.key ]; then
     chown postgres:postgres /var/lib/postgresql/citizen-tls/server.*
     chmod 0600 /var/lib/postgresql/citizen-tls/server.key
 fi
+install -d -o postgres -g postgres -m 0755 "$conf/conf.d"
 cat > "$conf/conf.d/citizen.conf" <<'CONF'
 listen_addresses = '127.0.0.1,${db_ip}'
 password_encryption = 'scram-sha-256'
@@ -20,6 +21,8 @@ ssl = on
 ssl_cert_file = '/var/lib/postgresql/citizen-tls/server.crt'
 ssl_key_file = '/var/lib/postgresql/citizen-tls/server.key'
 CONF
+chown postgres:postgres "$conf/conf.d/citizen.conf"
+chmod 0640 "$conf/conf.d/citizen.conf"
 cat > "$conf/pg_hba.conf" <<'HBA'
 local   all         postgres                             peer
 local   all         all                                  peer

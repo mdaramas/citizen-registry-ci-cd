@@ -143,6 +143,11 @@ CRUD με **συνθετικά στοιχεία**:
 
 Τοπικές δοκιμές (H2): mvn clean verify.
 
+Έλεγχος HCL και Bash χωρίς Azure deployment (χρειάζεται Internet για Terraform providers):
+
+    bash terraform/validate.sh  # από τη ρίζα του Maven έργου
+
+
 ## Φάση 3 — Διαγραφή
 
 ΠΡΟΣΟΧΗ: Διαγράφονται οριστικά οι δίσκοι και όλα τα δεδομένα της εκπαιδευτικής PostgreSQL.
